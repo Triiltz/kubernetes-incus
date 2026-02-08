@@ -6,6 +6,7 @@
 
 - name: "Deploy proxy"
   hosts: "proxy"
+  gather_facts: "no"
   roles:
     - "deploy-proxy"
 
@@ -17,16 +18,30 @@
   roles:
     - "install-rke2"
 
-- name: "Bootstrap cluster"
+- name: "Bootstrap seed node"
   gather_facts: "no"
-  hosts: "control-plane"
+  hosts: control-plane[0]
   roles:
-    - "bootstrap-cluster"
+    - "deploy-control-plane"
+  vars:
+    cluster_token: super-token
+    cni: cilium
+    server_action: seed
+
+- name: "Join control-plane nodes"
+  gather_facts: "no"
+  hosts: control-plane[1:]
+  roles:
+    - "deploy-control-plane"
+  vars:
+    cluster_token: super-token
+    cni: cilium
+    server_action: join
 
 - name: "Deploy worker nodes"
   gather_facts: "no"
   hosts: "workers"
   roles:
-    - "join-worker"
-  # vars:
-    # cluster_token: super-token
+    - "deploy-worker"
+  vars:
+    cluster_token: super-token
