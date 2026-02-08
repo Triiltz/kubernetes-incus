@@ -7,7 +7,7 @@
 - name: "Deploy proxy"
   hosts: "proxy"
   roles:
-    - "proxy"
+    - "deploy-proxy"
 
 - name: "Install rke2"
   gather_facts: "no"
@@ -28,5 +28,5 @@
   hosts: "workers"
   roles:
     - "join-worker"
-  vars:
-    cluster_token: super-token
+  # vars:
+    # cluster_token: super-token
