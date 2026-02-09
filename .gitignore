@@ -4,3 +4,6 @@ terraform.tfvars
 .terraform.lock.hcl
 .terraform
 inventory.yaml
+kubeconfig.yaml
+kubectl-*.yaml
+kubectl*
