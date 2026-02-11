@@ -110,3 +110,73 @@ resource "incus_instance" "rke2-worker-c-pool" {
     "limits.memory" = "4GB"
   }
 }
+resource "incus_network_lb" "rke2-cluster-lb" {
+  network        = var.incus_public_network
+  listen_address = var.incus_lb_address
+
+  backend {
+    name           = "cpa-6443"
+    target_address = incus_instance.rke2-cpa.ipv4_address
+    target_port    = 6443
+  }
+  backend {
+    name           = "cpb-6443"
+    target_address = incus_instance.rke2-cpb.ipv4_address
+    target_port    = 6443
+  }
+  backend {
+    name           = "cpc-6443"
+    target_address = incus_instance.rke2-cpc.ipv4_address
+    target_port    = 6443
+  }
+
+  port {
+    protocol       = "tcp"
+    listen_port    = 6443
+    target_backend = ["cpa-6443", "cpb-6443", "cpc-6443"]
+  }
+
+  backend {
+    name           = "worker-a-80"
+    target_address = incus_instance.rke2-worker-a-pool[0].ipv4_address
+    target_port    = 80
+  }
+  backend {
+    name           = "worker-b-80"
+    target_address = incus_instance.rke2-worker-b-pool[0].ipv4_address
+    target_port    = 80
+  }
+  backend {
+    name           = "worker-c-80"
+    target_address = incus_instance.rke2-worker-c-pool[0].ipv4_address
+    target_port    = 80
+  }
+
+  port {
+    protocol       = "tcp"
+    listen_port    = 80
+    target_backend = ["worker-a-80", "worker-b-80", "worker-c-80"]
+  }
+
+  backend {
+    name           = "worker-a-443"
+    target_address = incus_instance.rke2-worker-a-pool[0].ipv4_address
+    target_port    = 443
+  }
+  backend {
+    name           = "worker-b-443"
+    target_address = incus_instance.rke2-worker-b-pool[0].ipv4_address
+    target_port    = 443
+  }
+  backend {
+    name           = "worker-c-443"
+    target_address = incus_instance.rke2-worker-c-pool[0].ipv4_address
+    target_port    = 443
+  }
+
+  port {
+    protocol       = "tcp"
+    listen_port    = 443
+    target_backend = ["worker-a-443", "worker-b-443", "worker-c-443"]
+  }
+}
