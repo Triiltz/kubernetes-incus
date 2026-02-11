@@ -47,3 +47,33 @@ variable "node_image" {
   description = "Image of the nodes"
   default     = "images:ubuntu/22.04"
 }
+
+variable "control_plane_disk_size" {
+  type        = string
+  description = "Root disk size for control-plane nodes"
+  default     = "20GiB"
+}
+
+variable "worker_disk_size" {
+  type        = string
+  description = "Root disk size for worker nodes (includes Longhorn storage)"
+  default     = "40GiB"
+}
+
+variable "infra_disk_size" {
+  type        = string
+  description = "Root disk size for infra nodes (bastion, proxy)"
+  default     = "10GiB"
+}
+
+variable "storage_pool" {
+  type        = string
+  description = "Incus storage pool to use for VM disks"
+  default     = "local"
+}
+
+variable "longhorn_disk_size" {
+  type        = string
+  description = "Size of the dedicated Longhorn storage disk on each worker"
+  default     = "50GiB"
+}

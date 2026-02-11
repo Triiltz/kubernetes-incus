@@ -4,8 +4,16 @@
     name:
     - "curl"
     - iptables
+    - open-iscsi
+    - nfs-common
     state: "present"
     update_cache: "yes"
+
+- name: "Enable and start iscsid (required by Longhorn)"
+  ansible.builtin.systemd:
+    name: iscsid
+    enabled: true
+    state: started
 
 - name: "Create temporary directory"
   ansible.builtin.tempfile:

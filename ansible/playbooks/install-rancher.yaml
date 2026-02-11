@@ -32,6 +32,7 @@
             helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx
             --namespace ingress-nginx --create-namespace
             --version {{ ingress_nginx_version }}
+            --set controller.kind=DaemonSet
             --set controller.service.type=ClusterIP
             --set controller.hostPort.enabled=true
             --wait
@@ -72,9 +73,27 @@
             --wait
             --timeout=20m
 
+    - name: "Install Longhorn"
+      block:
+        - name: "Add Longhorn Helm Repo"
+          ansible.builtin.shell: |
+            helm repo add longhorn https://charts.longhorn.io
+            helm repo update longhorn
+
+        - name: "Deploy Longhorn Chart"
+          ansible.builtin.command: >
+            helm upgrade --install longhorn longhorn/longhorn
+            --namespace longhorn-system --create-namespace
+            --set defaultSettings.defaultDataPath=/var/lib/longhorn
+            --set defaultSettings.defaultReplicaCount=3
+            --version 1.7.2
+            --wait
+            --timeout=10m
+
     - name: "Final Success Message"
       ansible.builtin.debug:
         msg: 
-          - "🚀 Rancher Stack Instalada com Sucesso!"
-          - "Acesse em: https://{{ rancher_hostname }}"
+          - "🚀 Stack Completa Instalada com Sucesso!"
+          - "Rancher UI: https://{{ rancher_hostname }}"
           - "User: admin / Pass: admin"
+          - "Longhorn: Acesse via Rancher → Longhorn"

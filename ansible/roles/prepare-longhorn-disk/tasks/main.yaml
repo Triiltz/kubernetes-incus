@@ -1,0 +1,36 @@
+---
+- name: "Wait for Longhorn disk to appear"
+  ansible.builtin.wait_for:
+    path: /dev/sdb
+    timeout: 30
+
+- name: "Check if disk is already formatted"
+  ansible.builtin.command: blkid /dev/sdb
+  register: blkid_result
+  failed_when: false
+  changed_when: false
+
+- name: "Format Longhorn disk as ext4"
+  ansible.builtin.command: mkfs.ext4 -L longhorn /dev/sdb
+  when: blkid_result.rc != 0
+
+- name: "Create Longhorn data directory"
+  ansible.builtin.file:
+    path: /var/lib/longhorn
+    state: directory
+
+- name: "Mount Longhorn disk"
+  ansible.posix.mount:
+    path: /var/lib/longhorn
+    src: /dev/sdb
+    fstype: ext4
+    opts: defaults
+    state: mounted
+
+- name: "Ensure mount persists across reboots"
+  ansible.posix.mount:
+    path: /var/lib/longhorn
+    src: /dev/sdb
+    fstype: ext4
+    opts: defaults
+    state: present

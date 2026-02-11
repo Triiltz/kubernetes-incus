@@ -45,6 +45,12 @@
     - "deploy-worker"
   vars:
     cluster_token: super-token
+
+- name: "Prepare Longhorn disks on workers"
+  gather_facts: "no"
+  hosts: "workers"
+  roles:
+    - "prepare-longhorn-disk"
   
 - name: "Configure Bastion Host"
   hosts: bastion
