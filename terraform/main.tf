@@ -14,6 +14,17 @@ provider "incus" {
   }
 }
 
+resource "incus_instance" "bastion" {
+  name    = "bastion"
+  image   = var.node_image
+  type    = "virtual-machine"
+  project = var.incus_project
+  config = {
+    "limits.cpu"    = 2
+    "limits.memory" = "2GB"
+  }
+}
+
 resource "incus_instance" "rke2-proxy" {
   name    = "rke2-proxy"
   image   = var.node_image

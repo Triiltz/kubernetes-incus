@@ -61,11 +61,3 @@
     dest: ./kubeconfig.yaml
     flat: yes
   run_once: true
-
-- name: "Update kubeconfig server address (Local)"
-  delegate_to: localhost
-  ansible.builtin.replace:
-    path: ./kubeconfig.yaml
-    regexp: '127.0.0.1'
-    replace: "{{ kubeconfig_external_address | default(hostvars['rke2-proxy']['ansible_default_ipv4']['address']) }}"
-  run_once: true

@@ -45,3 +45,41 @@
     - "deploy-worker"
   vars:
     cluster_token: super-token
+  
+- name: "Configure Bastion Host"
+  hosts: bastion
+  gather_facts: yes
+  tasks:
+    - name: "Install dependencies (kubectl tools)"
+      ansible.builtin.apt:
+        name: 
+          - curl
+          - git
+          - nano
+        state: present
+        update_cache: yes
+
+    - name: "Install Kubectl"
+      ansible.builtin.shell: |
+        curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+        install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+      args:
+        creates: /usr/local/bin/kubectl
+
+    - name: "Create .kube directory"
+      ansible.builtin.file:
+        path: /root/.kube
+        state: directory
+        mode: '0755'
+
+    - name: "Copy kubeconfig from Localhost to Bastion"
+      ansible.builtin.copy:
+        src: ./kubeconfig.yaml
+        dest: /root/.kube/config
+        mode: '0600'
+
+    - name: "Update kubeconfig to use Internal Proxy IP"
+      ansible.builtin.replace:
+        path: /root/.kube/config
+        regexp: '127.0.0.1'
+        replace: "{{ hostvars['rke2-proxy']['ansible_default_ipv4']['address'] }}"

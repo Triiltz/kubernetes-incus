@@ -1,6 +1,7 @@
 resource "local_file" "inventory_template" {
   filename = "../ansible/inventory.yaml"
   content = templatefile("${path.module}/inventory.yaml.tmpl", {
+    bastion             = incus_instance.bastion
     incus_remote_name   = var.incus_remote_name
     incus_project       = var.incus_project
     rke2-proxy          = incus_instance.rke2-proxy

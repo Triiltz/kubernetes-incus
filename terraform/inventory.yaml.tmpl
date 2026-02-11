@@ -5,6 +5,9 @@ all:
       ansible_incus_remote: ${ incus_remote_name }
       ansible_incus_project: ${ incus_project }
    children:
+      bastion:
+         hosts:
+            ${ bastion.name }:
       proxy:
          hosts:
             ${ rke2-proxy.name }:
